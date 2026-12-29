@@ -1,0 +1,28 @@
+name: Build Roblox Place
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
+          test -n "$ZIP" || { echo "ZIP не найден в корне репозитория"; exit 1; }
+          unzip -o "$ZIP" -d work
+      - name: Install Rojo
+        run: |
+          curl -fsSL -o rojo.zip https://github.com/rojo-rbx/rojo/releases/download/v7.7.0/rojo-7.7.0-linux-x86_64.zip
+          unzip -o rojo.zip -d tools
+          chmod +x tools/rojo
+      - name: Build place
+        run: |
+          PROJ=$(find work -name default.project.json | head -n 1)
+          ./tools/rojo build "$PROJ" -o AntarcticSurvival.rbxlx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AntarcticSurvival
+          path: AntarcticSurvival.rbxlx
